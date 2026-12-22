@@ -74,6 +74,43 @@ systemctl --user restart qwen4-searxng qwen4-open-webui
 podman ps
 ```
 
+## Adding MCP Servers (Open WebUI)
+
+Open WebUI natively connects to **Streamable HTTP MCP** servers, and `llama-server` runs with `--jinja` so Qwen4-35B-A3B calls MCP tools natively.
+
+**Firecrawl MCP** (`https://mcp.firecrawl.dev/v2/mcp`) is pre-configured out of the box (keyless tier: `firecrawl_search`, `firecrawl_scrape`, `firecrawl_parse`). To add a Firecrawl API key for higher limits and extra tools, edit **Firecrawl** under **Admin Panel -> Settings -> Integrations** (set Auth to **Bearer** and paste your `fc-...` key) or run `FIRECRAWL_API_KEY=fc-... ./scripts/setup-webui-podman.sh`.
+
+### Add Another MCP Server in the UI
+
+1. Open **Admin Panel -> Settings -> Integrations** and click **`+`** to add a connector.
+2. Set **Type** to **MCP (Streamable HTTP)**, enter the server **URL**, pick **Auth** (`None`, `Bearer`, or `OAuth 2.1`), set an **ID** (for example `my-mcp`) and **Name**, then click **Verify** and **Save**.
+3. Hard-refresh the page (`Ctrl+Shift+R`) so the browser loads the new tool list.
+4. Enable it per chat from the **`+`** menu in the message bar, or make it default for every new chat under **Workspace -> Models -> Qwen4-35B-A3B -> Tools**.
+
+### Add MCP Servers Declaratively (Fresh Installs)
+
+Pre-seed additional MCP servers via `TOOL_SERVER_CONNECTIONS` in `~/.config/qwen4/open-webui.env`:
+
+```json
+[
+  {
+    "url": "https://mcp.firecrawl.dev/v2/mcp",
+    "path": "",
+    "type": "mcp",
+    "auth_type": "none",
+    "headers": null,
+    "key": "",
+    "config": {"enable": true},
+    "info": {"id": "firecrawl", "name": "Firecrawl"}
+  }
+]
+```
+
+Attach them by default to new chats by listing `"server:mcp:<id>"` inside `DEFAULT_MODEL_METADATA`'s `toolIds` array in [qwen4-open-webui.container](podman/quadlet/qwen4-open-webui.container).
+
+Quick test prompt in a new chat:
+> `Use firecrawl_search to find the latest llama.cpp release on GitHub.`
+
 ## Manual Install (Step-by-Step)
 
 ### 1. Install Dependencies
