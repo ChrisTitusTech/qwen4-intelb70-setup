@@ -1,0 +1,12 @@
+# Minimal SearXNG settings for local Open WebUI real-time web search.
+# Secret key is injected via SEARXNG_SECRET from ~/.config/qwen4/searxng.env.
+use_default_settings: true
+
+server:
+  limiter: false
+  image_proxy: true
+
+search:
+  formats:
+    - html
+    - json

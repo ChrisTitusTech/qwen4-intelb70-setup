@@ -1,0 +1,26 @@
+[Unit]
+Description=Open WebUI with SearXNG web search for Qwen4-35B-A3B (Podman)
+After=qwen4-searxng.service
+Wants=qwen4-searxng.service
+
+[Container]
+ContainerName=qwen4-open-webui
+Image=ghcr.io/open-webui/open-webui:main
+Network=qwen4.network
+PublishPort=0.0.0.0:3000:8080
+Volume=qwen4-open-webui-data.volume:/app/backend/data:Z
+EnvironmentFile=%E/qwen4/open-webui.env
+Environment=ENABLE_OLLAMA_API=false
+Environment=ENABLE_WEB_SEARCH=true
+Environment=WEB_SEARCH_ENGINE=searxng
+Environment=SEARXNG_QUERY_URL=http://qwen4-searxng:8080/search?q=<query>&format=json
+Environment=WEB_SEARCH_RESULT_COUNT=5
+Environment=WEB_SEARCH_CONCURRENT_REQUESTS=10
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

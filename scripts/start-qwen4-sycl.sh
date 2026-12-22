@@ -1,18 +1,21 @@
 #!/usr/bin/env bash
-set -eo pipefail
+set -euo pipefail
 
 # Qwen4-35B-A3B launcher using llama.cpp SYCL (Intel Arc Pro B70 - max tok/s)
 # Override any variable via environment or /etc/default/qwen4-llama-server.
 
 ONEAPI_SETVARS="${ONEAPI_SETVARS:-/opt/intel/oneapi/setvars.sh}"
-LLAMA_SERVER_BIN="${LLAMA_SERVER_BIN:-$HOME/llama.cpp/build-sycl/bin/llama-server}"
+LLAMA_CPP_DIR="${LLAMA_CPP_DIR:-$HOME/llama.cpp}"
+LLAMA_SERVER_BIN="${LLAMA_SERVER_BIN:-$LLAMA_CPP_DIR/build-sycl/bin/llama-server}"
 MODEL_DIR="${MODEL_DIR:-$HOME/models/qwen4-35b-a3b}"
-MODEL_PATH="${MODEL_PATH:-$MODEL_DIR/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf}"
+QUANT="${QUANT:-UD-Q4_K_XL}"
+MODEL_PATH="${MODEL_PATH:-$MODEL_DIR/$QUANT/Qwen4-35B-A3B-$QUANT-00001-of-00002.gguf}"
 MMPROJ_PATH="${MMPROJ_PATH:-$MODEL_DIR/mmproj-BF16.gguf}"
 ENABLE_VISION="${ENABLE_VISION:-1}"
 
 HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-11434}"
+API_KEY="${API_KEY:-}"
 CTX_SIZE="${CTX_SIZE:-65536}"
 KV_TYPE="${KV_TYPE:-f16}"
 GPU_LAYERS="${GPU_LAYERS:-999}"
@@ -33,12 +36,16 @@ if [[ ! -f "$MODEL_PATH" ]]; then
   exit 1
 fi
 
-# Source oneAPI cleanly (unset shell wrappers that break setvars.sh)
+# Ensure persistent SYCL kernel cache resolves cleanly even on cold boot
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+
+# Source oneAPI cleanly (unset shell wrappers and relax strict mode for Intel's scripts)
 unset -f cd 2>/dev/null || true
 unalias ps grep ls 2>/dev/null || true
-set +u
+set +euo pipefail
 # shellcheck disable=SC1090
 source "$ONEAPI_SETVARS" --force >/dev/null
+set -euo pipefail
 
 # Intel Arc Pro B70 (Battlemage G31) SYCL tuning
 export ONEAPI_DEVICE_SELECTOR="${ONEAPI_DEVICE_SELECTOR:-level_zero:0}"
@@ -69,6 +76,10 @@ args=(
   --host "$HOST"
   --port "$PORT"
 )
+
+if [[ -n "$API_KEY" ]]; then
+  export LLAMA_API_KEY="$API_KEY"
+fi
 
 # Keep vision projector on CPU so VRAM stays free for KV cache and max decode speed
 if [[ "$ENABLE_VISION" == "1" && -f "$MMPROJ_PATH" ]]; then

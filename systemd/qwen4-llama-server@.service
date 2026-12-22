@@ -8,12 +8,17 @@ Type=simple
 User=%i
 SupplementaryGroups=render video
 EnvironmentFile=-/etc/default/qwen4-llama-server
-Environment=HOME=/home/%i
-Environment=XDG_CACHE_HOME=/home/%i/.cache
 ExecStart=/usr/local/bin/start-qwen4-sycl.sh
 Restart=on-failure
 RestartSec=5
-TimeoutStartSec=300
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
 StandardOutput=journal
 StandardError=journal
 

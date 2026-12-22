@@ -1,0 +1,20 @@
+[Unit]
+Description=SearXNG local metasearch engine for Qwen4 Open WebUI (Podman)
+
+[Container]
+ContainerName=qwen4-searxng
+Image=docker.io/searxng/searxng:latest
+Network=qwen4.network
+PublishPort=127.0.0.1:8080:8080
+Environment=BASE_URL=http://127.0.0.1:8080/
+Environment=INSTANCE_NAME=qwen4-searxng
+EnvironmentFile=%E/qwen4/searxng.env
+Volume=%E/qwen4/searxng/settings.yml:/etc/searxng/settings.yml:ro,Z
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target
