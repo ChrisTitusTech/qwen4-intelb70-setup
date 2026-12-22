@@ -1,0 +1,20 @@
+[Unit]
+Description=Qwen4-35B-A3B llama.cpp Server (Intel Arc Pro B70) for %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%i
+SupplementaryGroups=render video
+EnvironmentFile=-/etc/default/qwen4-llama-server
+Environment=HOME=/home/%i
+ExecStart=/usr/local/bin/start-qwen4-sycl.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
