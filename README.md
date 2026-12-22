@@ -165,15 +165,15 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now "qwen4-llama-server@${USER}.service"
 ```
 
-Override defaults (`PORT`, `CTX_SIZE`, `KV_TYPE`, `ENABLE_VISION`, `MODEL_PATH`) via `/etc/default/qwen4-llama-server`.
+Override defaults (`HOST`, `PORT`, `CTX_SIZE`, `KV_TYPE`, `ENABLE_VISION`, `MODEL_PATH`) via `/etc/default/qwen4-llama-server` (for example, set `HOST=127.0.0.1` to restrict access to localhost only).
 
 ## Using the Model
 
-Once running on `http://127.0.0.1:11434`:
+By default, the server binds to `0.0.0.0:11434` (reachable locally and over your LAN):
 
-- **Built-in Web Chat UI:** Open `http://127.0.0.1:11434` in your browser.
+- **Built-in Web Chat UI:** Open `http://127.0.0.1:11434` locally or `http://<host-ip>:11434` from another device on your network.
 - **OpenAI-Compatible API:** Point Open WebUI, Continue (VS Code), OpenCode, or any OpenAI client to:
-  - **Base URL:** `http://127.0.0.1:11434/v1`
+  - **Base URL:** `http://127.0.0.1:11434/v1` (or `http://<host-ip>:11434/v1` over LAN)
   - **Model:** `qwen4-35b-a3b`
   - **API Key:** `local` (any non-empty string)
 
