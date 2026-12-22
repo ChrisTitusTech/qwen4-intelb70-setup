@@ -64,7 +64,7 @@ What this installs and auto-starts on boot (`systemd --user` + `loginctl enable-
 
 > **First-run security note:** Open WebUI grants Admin rights to the first account registered. Open `http://127.0.0.1:3000` right after setup to create your Admin account. On untrusted networks, change `PublishPort=127.0.0.1:3000:8080` in `~/.config/containers/systemd/qwen4-open-webui.container` and run `systemctl --user daemon-reload && systemctl --user restart qwen4-open-webui`.
 
-In Open WebUI, toggle **Web Search** on in the chat input bar (or per-model in Admin Settings) to fetch live web results before answering.
+In Open WebUI, **Web Search** is pre-enabled by default for `qwen4-35b-a3b` via `DEFAULT_MODEL_METADATA` (`defaultFeatureIds: ["web_search"]`). You can still toggle it per-chat using the **+ -> Web Search** toggle in the message bar, or adjust defaults under **Admin Panel -> Settings -> Web Search** and **Workspace -> Models -> Qwen4-35B-A3B -> Default Features**.
 
 Manage the Podman services:
 

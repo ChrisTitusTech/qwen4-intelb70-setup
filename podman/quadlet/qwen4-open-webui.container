@@ -11,6 +11,9 @@ PublishPort=0.0.0.0:3000:8080
 Volume=qwen4-open-webui-data.volume:/app/backend/data:Z
 EnvironmentFile=%E/qwen4/open-webui.env
 Environment=ENABLE_OLLAMA_API=false
+Environment=DEFAULT_MODELS=qwen4-35b-a3b
+Environment='DEFAULT_MODEL_METADATA={"capabilities":{"vision":true,"file_upload":true,"web_search":true,"citations":true,"status_updates":true,"builtin_tools":true},"defaultFeatureIds":["web_search"]}'
+Environment='DEFAULT_MODEL_PARAMS={"temperature":1.0,"top_p":0.95,"top_k":20,"min_p":0.0}'
 Environment=ENABLE_WEB_SEARCH=true
 Environment=WEB_SEARCH_ENGINE=searxng
 Environment=SEARXNG_QUERY_URL=http://qwen4-searxng:8080/search?q=<query>&format=json
