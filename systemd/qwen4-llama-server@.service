@@ -1,6 +1,6 @@
 [Unit]
 Description=Qwen4-35B-A3B llama.cpp Server (Intel Arc Pro B70) for %i
-After=network-online.target
+After=local-fs.target network-online.target
 Wants=network-online.target
 
 [Service]
@@ -9,6 +9,7 @@ User=%i
 SupplementaryGroups=render video
 EnvironmentFile=-/etc/default/qwen4-llama-server
 Environment=HOME=/home/%i
+Environment=XDG_CACHE_HOME=/home/%i/.cache
 ExecStart=/usr/local/bin/start-qwen4-sycl.sh
 Restart=on-failure
 RestartSec=5
