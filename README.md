@@ -64,7 +64,7 @@ What this installs and auto-starts on boot (`systemd --user` + `loginctl enable-
 
 > **First-run security note:** Open WebUI grants Admin rights to the first account registered. Open `http://127.0.0.1:3000` right after setup to create your Admin account. On untrusted networks, change `PublishPort=127.0.0.1:3000:8080` in `~/.config/containers/systemd/qwen4-open-webui.container` and run `systemctl --user daemon-reload && systemctl --user restart qwen4-open-webui`.
 
-In Open WebUI, **Web Search** (SearXNG) and **Firecrawl MCP** (`https://mcp.firecrawl.dev/v2/mcp`, keyless tier exposing `firecrawl_search`, `firecrawl_scrape`, and `firecrawl_parse`) are pre-enabled by default for `qwen4-35b-a3b` via `DEFAULT_MODEL_METADATA` (`defaultFeatureIds: ["web_search"]`, `toolIds: ["server:mcp:firecrawl"]`). To unlock higher Firecrawl limits and additional tools, pass `FIRECRAWL_API_KEY=fc-... ./scripts/setup-webui-podman.sh` or set Auth to **Bearer** under **Admin Panel -> Settings -> External Tools -> Firecrawl**. You can toggle Web Search or Firecrawl per-chat using the **+** menu in the message bar.
+In Open WebUI, **Web Search** (SearXNG) and **Firecrawl MCP** (`https://mcp.firecrawl.dev/v2/mcp`, keyless tier exposing `firecrawl_search`, `firecrawl_scrape`, and `firecrawl_parse`) are pre-enabled by default for `qwen4-35b-a3b` via `DEFAULT_MODEL_METADATA` (`defaultFeatureIds: ["web_search"]`, `toolIds: ["server:mcp:firecrawl"]`). To unlock higher Firecrawl limits and additional tools, pass `FIRECRAWL_API_KEY=fc-... ./scripts/setup-webui-podman.sh` or set Auth to **Bearer** under **Admin Panel -> Settings -> Integrations -> Firecrawl**. You can toggle Web Search or Firecrawl per-chat using the **+** menu in the message bar.
 
 Manage the Podman services:
 
