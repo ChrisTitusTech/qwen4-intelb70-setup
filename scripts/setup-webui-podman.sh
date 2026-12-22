@@ -22,6 +22,8 @@ WEBUI_ENV="$CONFIG_DIR/open-webui.env"
 
 LLAMA_PORT="${LLAMA_PORT:-${PORT:-11434}}"
 EXPLICIT_API_KEY="${API_KEY:-}"
+EXPLICIT_FIRECRAWL_KEY="${FIRECRAWL_API_KEY:-}"
+FIRECRAWL_MCP_URL="${FIRECRAWL_MCP_URL:-https://mcp.firecrawl.dev/v2/mcp}"
 
 for cmd in podman curl openssl systemctl; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
@@ -55,11 +57,39 @@ elif [[ -f "$WEBUI_ENV" ]]; then
   [[ -n "$existing_key" ]] && webui_api_key="$existing_key"
 fi
 
+tool_servers_json=""
+if [[ -z "$EXPLICIT_FIRECRAWL_KEY" && -f "$WEBUI_ENV" ]]; then
+  tool_servers_json="$(sed -n 's/^TOOL_SERVER_CONNECTIONS=//p' "$WEBUI_ENV" | head -n 1)"
+fi
+if [[ -z "$tool_servers_json" ]]; then
+  tool_servers_json="$(printf '%s' "$EXPLICIT_FIRECRAWL_KEY" | python3 -c '
+import json, sys
+url = sys.argv[1]
+key = sys.stdin.read()
+conn = {
+    "url": url,
+    "path": "",
+    "type": "mcp",
+    "auth_type": "bearer" if key else "none",
+    "headers": None,
+    "key": key,
+    "config": {"enable": True},
+    "info": {
+        "id": "firecrawl",
+        "name": "Firecrawl",
+        "description": "Firecrawl MCP server for web search, page scraping, and document parsing",
+    },
+}
+print(json.dumps([conn], separators=(",", ":")))
+' "$FIRECRAWL_MCP_URL")"
+fi
+
 (
   umask 077
   cat > "$WEBUI_ENV" <<EOF
 OPENAI_API_BASE_URL=http://host.containers.internal:${LLAMA_PORT}/v1
 OPENAI_API_KEY=${webui_api_key}
+TOOL_SERVER_CONNECTIONS=${tool_servers_json}
 EOF
 )
 chmod 600 "$WEBUI_ENV"
